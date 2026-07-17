@@ -4,6 +4,7 @@
 #include <inttypes.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define STACKVIEW_NO_MARK ((const void *)0), NULL, 0, 0
@@ -106,11 +107,16 @@ static void stackview_dump(
     size_t mark_size,
     int mark_is_canary
 ) {
+    const char *setting = getenv("STACKVIEW");
     uintptr_t rbp = (uintptr_t)frame_rbp;
     uintptr_t buffer_addr = (uintptr_t)buffer;
     uintptr_t mark_addr = (uintptr_t)mark;
     uintptr_t low = buffer_addr;
     uintptr_t high = rbp + 16;
+
+    if (setting != NULL && strcmp(setting, "0") == 0) {
+        return;
+    }
 
     if (mark_size != 0) {
         low = stackview_min(low, mark_addr);

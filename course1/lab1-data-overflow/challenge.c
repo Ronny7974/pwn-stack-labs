@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-#include "../common/stackview.h"
+#include "../../common/stackview.h"
 
 #define CHECKPOINT(name)                                                    \
     __asm__ volatile(".global " #name "\n" #name ":" ::: "memory")

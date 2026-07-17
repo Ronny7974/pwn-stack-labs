@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-#include "../common/stackview.h"
+#include "../../common/stackview.h"
 
 #define CHECKPOINT(name)                                                    \
     __asm__ volatile(".global " #name "\n" #name ":" ::: "memory")
@@ -10,7 +10,7 @@
 __attribute__((noinline, used, force_align_arg_pointer))
 void win(void) {
     const char *flag = getenv("FLAG");
-    puts(flag != NULL ? flag : "FLAG{canary_preserved}");
+    puts(flag != NULL ? flag : "FLAG{canary_leak_restore_ret2win}");
     _Exit(0);
 }
 
@@ -19,11 +19,11 @@ static void vulnerable(void) {
     char buffer[32] = {0};
 
     puts("Stage 1: send exactly 32 bytes to fill the buffer.");
-    CHECKPOINT(lab3_before_leak_input);
+    CHECKPOINT(course2_lab2_before_leak_input);
     (void)read(STDIN_FILENO, buffer, sizeof(buffer));
-    CHECKPOINT(lab3_before_leak);
+    CHECKPOINT(course2_lab2_before_leak);
     stackview_dump(
-        "Lab 3 after input 1",
+        "Course 2 Lab 2 after input 1",
         __builtin_frame_address(0),
         buffer,
         sizeof(buffer),
@@ -35,11 +35,11 @@ static void vulnerable(void) {
     puts("\n[/leak]");
 
     puts("Stage 2: send the overflow payload.");
-    CHECKPOINT(lab3_before_overflow);
+    CHECKPOINT(course2_lab2_before_overflow);
     (void)read(STDIN_FILENO, buffer, 96);
-    CHECKPOINT(lab3_after_overflow);
+    CHECKPOINT(course2_lab2_after_overflow);
     stackview_dump(
-        "Lab 3 after input 2",
+        "Course 2 Lab 2 after input 2",
         __builtin_frame_address(0),
         buffer,
         sizeof(buffer),
